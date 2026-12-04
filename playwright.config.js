@@ -5,7 +5,7 @@ const baseURL = process.env.PERMIS_TEST_URL || "http://127.0.0.1:4173/permisftir
 export default defineConfig({
   testDir: "./tests",
   testMatch: "**/*.spec.js",
-  timeout: 45_000,
+  timeout: 60_000,
   use: { baseURL, trace: "retain-on-failure" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

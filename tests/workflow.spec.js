@@ -54,13 +54,19 @@ test("guide iPhone, avertissement et brouillon après fermeture", async ({ page,
 test("gaz, refus d’entrée, photo et génération du PDF signé", async ({ page, context, browserName }, testInfo) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => {
+    if (message.text().startsWith("Import photo :")) errors.push(message.text());
+  });
   await openPermit(page);
   await expect(page.getByText("Prêt pour le mode hors connexion")).toBeVisible();
   await page.getByRole("button", { name: "Suivant" }).click();
   await expect(page.getByRole("alert")).toContainText("adresse");
   await intervention(page);
   await page.getByRole("button", { name: "Photos", exact: true }).click();
-  await page.locator("#choose-photo").setInputFiles("public/assets/ftira-logo.jpg");
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Photothèque" }).click();
+  await (await chooser).setFiles({ name: "photo-fictive.jpg", mimeType: "image/jpeg", buffer: await readFile("public/assets/ftira-logo.jpg") });
+  await expect(page.getByLabel("Légende"), errors.join("\n")).toBeVisible({ timeout: 10_000 });
   await page.getByLabel("Légende").fill("Contrôle photographique témoin");
   await page.getByRole("button", { name: "Fermer" }).click();
   await expect(page.getByText("Brouillon local")).toBeVisible();

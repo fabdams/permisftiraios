@@ -294,7 +294,8 @@ async function addPhoto(file) {
     await updateDraft({ photos: [...draft.photos, { id: crypto.randomUUID(), step: selectedStep, caption: "", bytes }] });
     if (started) renderStep();
     if (modal.open && modalKind === "photos") showPhotos();
-  } catch {
+  } catch (error) {
+    console.warn("Import photo :", error.name, error.message);
     const status = get("photo-status");
     if (status) status.textContent = "Impossible d’ajouter cette image. Choisissez une autre photo ou une image JPEG.";
   } finally {
@@ -503,8 +504,7 @@ document.addEventListener("change", event => {
   const { risk, bool, choice } = element.dataset;
   if (element.id === "choose-photo" || element.id === "take-photo") {
     const file = element.files[0];
-    element.value = "";
-    addPhoto(file);
+    addPhoto(file).finally(() => { element.value = ""; });
   } else if (risk) {
     updateDraft(toggleRisk(draft, risk));
     renderStep();

@@ -1,6 +1,6 @@
 {
   "name": "permis-ios-pwa",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Permis de pénétrer FTIRA pour iPhone",
   "scripts": {
     "test": "node --test tests/domain.test.js",

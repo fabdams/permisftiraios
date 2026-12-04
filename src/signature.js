@@ -74,11 +74,15 @@ export function bindSignature(canvas, strokes, onChange) {
 }
 
 export async function compressPhoto(file) {
-  const url = URL.createObjectURL(file);
+  const bytes = await file.arrayBuffer();
+  const url = URL.createObjectURL(new Blob([bytes], { type: file.type }));
   try {
     const image = new Image();
-    image.src = url;
-    await image.decode();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error("Image illisible."));
+      image.src = url;
+    });
     const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
