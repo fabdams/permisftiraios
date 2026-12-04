@@ -56,30 +56,44 @@ if tap_first "Continuer" "Continue" "Commencer" "Start Browsing" "Start Using Sa
   tap_first "Continuer" "Continue" "OK" "Done" "Terminé" || true
   show_site
 fi
+tap_point() {
+  axe tap -x "$1" -y "$2" --udid "$device"
+  sleep 2
+}
+
 snapshot "01-ouvrir-dans-safari"
-if ! tap_first "Partager" "Share"; then
-  if ! tap_first "Menu de la page" "Menu de page" "Page menu" "Page Menu" "Plus" "More"; then
-    axe tap -x 375 -y 835 --udid "$device" || true
-    sleep 1
-  fi
-  snapshot "02-menu-safari"
-  tap_first "Partager" "Share" || { echo "Le bouton Partager est introuvable."; exit 1; }
-fi
+tap_point 116 817
+snapshot "02-menu-safari"
+tap_point 183 351
+sleep 3
+snapshot "03-partage"
 
 ready=false
 for attempt in 1 2 3 4; do
-  snapshot "03-sur-ecran-accueil"
-  if tap_first "Sur l’écran d’accueil" "Sur l'écran d'accueil" "Ajouter à l’écran d’accueil" "Add to Home Screen"; then
+  label_point="$(jq -r '
+    [.. | objects | select(.AXLabel? | strings | ascii_downcase | test("sur l.ec.ran d.accueil|sur l.écran d.accueil|ajouter.+écran d.accueil|add to home screen"))
+    | .frame? | select(. != null and .y > 80 and (.y + .height) < 870)]
+    | first // empty | "\((.x + .width / 2) | floor) \((.y + .height / 2) | floor)"
+  ' "$output/03-partage.json" 2>/dev/null || true)"
+  if [[ -n "$label_point" ]]; then
+    snapshot "03-sur-ecran-accueil"
+    read -r px py <<< "$label_point"
+    tap_point "$px" "$py"
     ready=true
     break
   fi
-  axe gesture scroll-down --distance 0.45 --udid "$device" || axe swipe --start-x 165 --start-y 770 --end-x 165 --end-y 410 --udid "$device" || true
-  sleep 1
+  if [[ "$attempt" != 4 ]]; then
+    axe swipe --start-x 195 --start-y 784 --end-x 195 --end-y 480 --udid "$device"
+    sleep 2
+    snapshot "03-partage"
+  fi
 done
 if [[ "$ready" != true ]]; then echo "L’action Sur l’écran d’accueil est introuvable."; exit 1; fi
 
 snapshot "04-ajouter"
-tap_first "Ajouter" "Add" || { echo "Le bouton Ajouter est introuvable."; exit 1; }
+if ! tap_first "Ajouter" "Add"; then
+  tap_point 354 79
+fi
 sleep 2
 axe button home --udid "$device" || true
 sleep 1
