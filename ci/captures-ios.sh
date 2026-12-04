@@ -14,27 +14,31 @@ runtime="$(jq -er .runtime <<< "$selected")"
 model="$(jq -er .name <<< "$selected")"
 device="$(jq -er .udid <<< "$selected")"
 printf "%s\n%s\n" "$runtime" "$model" | tee "$output/simulateur.txt"
+prefs_directory="$HOME/Library/Developer/CoreSimulator/Devices/$device/data/Library/Preferences"
+mkdir -p "$prefs_directory"
+prefs="$prefs_directory/.GlobalPreferences.plist"
+if [[ ! -f "$prefs" ]]; then plutil -create xml1 "$prefs"; fi
+plutil -replace AppleLanguages -json '["fr-FR","fr"]' "$prefs" || plutil -insert AppleLanguages -json '["fr-FR","fr"]' "$prefs"
+plutil -replace AppleLocale -string fr_FR "$prefs" || plutil -insert AppleLocale -string fr_FR "$prefs"
+echo "Démarrage du simulateur $runtime"
 xcrun simctl boot "$device"
 open -gj -a DeviceHub || true
-xcrun simctl bootstatus "$device" -b
-xcrun simctl spawn "$device" defaults write NSGlobalDomain AppleLanguages -array fr-FR fr
-xcrun simctl spawn "$device" defaults write NSGlobalDomain AppleLocale -string fr_FR
-xcrun simctl shutdown "$device"
-xcrun simctl boot "$device"
-xcrun simctl bootstatus "$device" -b
+python3 -c 'import subprocess,sys; subprocess.run(["xcrun","simctl","bootstatus",sys.argv[1],"-b"],timeout=120,check=True)' "$device"
+xcrun simctl spawn "$device" defaults read NSGlobalDomain AppleLanguages || true
 xcrun simctl status_bar "$device" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState unplugged --batteryLevel 100 || true
 xcrun simctl ui "$device" appearance light || true
 
 snapshot() {
   local name="$1"
+  echo "Capture $name"
   xcrun simctl io "$device" screenshot "$output/$name.png"
-  axe describe-ui --udid "$device" --minimal-keys > "$output/$name.json" || true
+  python3 -c 'import subprocess,sys; subprocess.run(["axe","describe-ui","--udid",sys.argv[1],"--minimal-keys"],timeout=10,check=True)' "$device" > "$output/$name.json" || true
 }
 
 tap_first() {
   local label
   for label in "$@"; do
-    if axe tap --label "$label" --udid "$device" >/dev/null 2>&1; then
+    if python3 -c 'import subprocess,sys; subprocess.run(["axe","tap","--label",sys.argv[1],"--udid",sys.argv[2]],timeout=6,check=True)' "$label" "$device" >/dev/null 2>&1; then
       sleep 1
       return 0
     fi
@@ -64,7 +68,6 @@ fi
 
 ready=false
 for attempt in 1 2 3 4; do
-  axe describe-ui --udid "$device" --minimal-keys > "$output/03-partage-accessibilite.json"
   snapshot "03-sur-ecran-accueil"
   if tap_first "Sur l’écran d’accueil" "Sur l'écran d'accueil" "Ajouter à l’écran d’accueil" "Add to Home Screen"; then
     ready=true
