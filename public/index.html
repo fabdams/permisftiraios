@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#a81d1a">
+  <meta name="description" content="Préparez votre permis de pénétrer FTIRA, signez-le et exportez-le en PDF.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Permis FTIRA">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>FTIRA – Permis de pénétrer</title>
+  <script defer src="./__APP_BUNDLE__"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img class="brand-mark" src="./assets/ftira-logo.jpg" alt="FTIRA" width="57" height="57">
+      <div class="brand-wordmark">Permis de<br>pénétrer<span>Autorisation d’entrée<br class="narrow-only"> en zone confinée</span></div>
+      <button class="emergency" type="button" data-action="emergency"><span data-icon="alert"></span><span>Urgence</span></button>
+      <button class="header-button" type="button" data-action="photos" id="photos-button" hidden><span data-icon="camera"></span><span>Photos</span></button>
+      <button class="header-button menu-button" type="button" data-action="menu" aria-label="Menu"><span data-icon="menu"></span></button>
+    </div>
+  </header>
+  <main id="main" class="shell" tabindex="-1">
+    <div id="storage-warning" class="notice warning" role="status" hidden></div>
+    <div id="update-banner" class="notice update" role="status" hidden>
+      <span>Une nouvelle version est prête.</span><button class="text-button" type="button" data-action="update-prompt">Mettre à jour</button>
+    </div>
+    <section id="landing" hidden>
+      <div class="hero">
+        <div class="hero-copy">
+          <img class="app-icon" src="./assets/icon-192.png" width="72" height="72" alt="">
+          <h1>Permis de pénétrer</h1>
+          <p>Préparez votre intervention en espace confiné. Renseignez, signez et exportez le permis FTIRA au format PDF.</p>
+          <div class="hero-actions">
+            <button type="button" class="button primary" data-action="install"><span data-icon="install"></span> Installer sur mon iPhone</button>
+            <button type="button" class="button secondary" data-action="start">Ouvrir le permis</button>
+          </div>
+        </div>
+      </div>
+      <div class="landing-footer">
+        <p>Fabrice Damour © FTIRA</p>
+        <button type="button" class="text-button" data-action="privacy">Confidentialité</button>
+      </div>
+    </section>
+    <section id="workflow" hidden>
+      <div class="progress-label"><span id="step-count"></span><span class="save-state" id="save-state" role="status"></span></div>
+      <progress id="progress" max="5" aria-label="Progression du permis"></progress>
+      <div id="offline-state" class="offline-state" role="status"></div>
+      <div id="step-body"></div>
+      <div id="validation" class="notice warning validation" role="alert" tabindex="-1" hidden></div>
+    </section>
+    <noscript><p class="notice warning">JavaScript doit être activé pour remplir le permis et préparer le mode hors connexion.</p></noscript>
+  </main>
+  <nav class="step-nav" id="step-nav" aria-label="Navigation du permis" hidden>
+    <div class="step-nav-inner">
+      <button class="button secondary" type="button" data-action="previous"><span data-icon="back"></span> Précédent</button>
+      <button class="button primary" type="button" data-action="next" id="next-button"></button>
+    </div>
+  </nav>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div id="modal-content"></div>
+  </dialog>
+</body>
+</html>

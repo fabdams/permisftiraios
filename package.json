@@ -1,0 +1,25 @@
+{
+  "name": "permis-ios-pwa",
+  "version": "1.0.0",
+  "description": "Permis de pénétrer FTIRA pour iPhone",
+  "scripts": {
+    "test": "node --test tests/domain.test.js",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test:e2e": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fabdams/permisftiraios.git"
+  },
+  "type": "module",
+  "dependencies": {
+    "pdf-lib": "1.17.1",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "esbuild": "0.28.2"
+  },
+  "private": true
+}

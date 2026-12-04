@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "FTIRA – Permis de pénétrer",
+  "short_name": "Permis FTIRA",
+  "description": "Préparer, signer et exporter un permis de pénétrer FTIRA.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#a81d1a",
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/source-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
