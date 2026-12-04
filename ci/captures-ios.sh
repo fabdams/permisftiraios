@@ -23,7 +23,8 @@ plutil -replace AppleLocale -string fr_FR "$prefs" || plutil -insert AppleLocale
 echo "Démarrage du simulateur $runtime"
 xcrun simctl boot "$device"
 open -gj -a DeviceHub || true
-python3 -c 'import subprocess,sys; subprocess.run(["xcrun","simctl","bootstatus",sys.argv[1],"-b"],timeout=120,check=True)' "$device"
+python3 -c 'import subprocess,sys; subprocess.run(["xcrun","simctl","bootstatus",sys.argv[1],"-b"],timeout=170,check=True)' "$device"
+echo "Simulateur démarré"
 xcrun simctl spawn "$device" defaults read NSGlobalDomain AppleLanguages || true
 xcrun simctl status_bar "$device" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState unplugged --batteryLevel 100 || true
 xcrun simctl ui "$device" appearance light || true
