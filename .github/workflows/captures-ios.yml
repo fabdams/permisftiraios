@@ -1,0 +1,25 @@
+name: Captures Safari sur iPhone
+on:
+  push:
+    branches: [captures-installation-ios]
+permissions:
+  contents: read
+jobs:
+  captures:
+    runs-on: xcode-27
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+          brew install cameroncooke/axe/axe
+          axe --version
+      - run: bash ci/captures-ios.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: captures-safari-ios
+          path: capture-output/
+          if-no-files-found: warn
+          retention-days: 7
