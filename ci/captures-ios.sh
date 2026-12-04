@@ -3,16 +3,17 @@ set -euo pipefail
 
 output="$PWD/capture-output"
 mkdir -p "$output"
-if ! xcrun simctl list runtimes -j | jq -e '.runtimes[] | select(.isAvailable and .version == "27.2.1")' >/dev/null; then
-  python3 -c 'import subprocess; subprocess.run(["xcodebuild", "-downloadPlatform", "iOS", "-buildVersion", "27.2.1", "-architectureVariant", "arm64"], timeout=100, check=True)' > "$output/runtime-download.log" 2>&1 || true
-fi
-runtime="$(xcrun simctl list runtimes -j | jq -er '
-  [.runtimes[] | select(.isAvailable and (.version == "27.2" or .version == "27.2.1"))]
-  | sort_by(.version) | last | .identifier
+selected="$(xcrun simctl list devices available -j | jq -er '
+  [.devices | to_entries[]
+   | select(.key == "com.apple.CoreSimulator.SimRuntime.iOS-27-2" or .key == "com.apple.CoreSimulator.SimRuntime.iOS-27-2-1")
+   | .key as $runtime | .value[] | select(.name == "iPhone 18 Pro")
+   | {runtime: $runtime, name: .name, udid: .udid}]
+  | sort_by(.runtime) | last
 ')"
-model="com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro"
-device="$(xcrun simctl create "FTIRA Screenshots" "$model" "$runtime")"
-printf "%s\n%s\n" "$runtime" "$model" > "$output/simulateur.txt"
+runtime="$(jq -er .runtime <<< "$selected")"
+model="$(jq -er .name <<< "$selected")"
+device="$(jq -er .udid <<< "$selected")"
+printf "%s\n%s\n" "$runtime" "$model" | tee "$output/simulateur.txt"
 xcrun simctl boot "$device"
 open -gj -a DeviceHub || true
 xcrun simctl bootstatus "$device" -b
