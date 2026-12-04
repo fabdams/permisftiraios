@@ -33,13 +33,15 @@ snapshot() {
   local name="$1"
   echo "Capture $name"
   xcrun simctl io "$device" screenshot "$output/$name.png"
-  python3 -c 'import subprocess,sys; subprocess.run(["axe","describe-ui","--udid",sys.argv[1],"--minimal-keys"],timeout=10,check=True)' "$device" > "$output/$name.json" || true
+  if [[ "$name" == "03-partage" || "$name" == "04-ajouter" || "$name" == "05-icone-permis-ftira" ]]; then
+    axe describe-ui --udid "$device" --minimal-keys > "$output/$name.json" || true
+  fi
 }
 
 tap_first() {
   local label
   for label in "$@"; do
-    if python3 -c 'import subprocess,sys; subprocess.run(["axe","tap","--label",sys.argv[1],"--udid",sys.argv[2]],timeout=6,check=True)' "$label" "$device" >/dev/null 2>&1; then
+    if axe tap --label "$label" --udid "$device" >/dev/null 2>&1; then
       sleep 1
       return 0
     fi
@@ -53,10 +55,7 @@ show_site() {
 }
 
 show_site
-if tap_first "Continuer" "Continue" "Commencer" "Start Browsing" "Start Using Safari"; then
-  tap_first "Continuer" "Continue" "OK" "Done" "Terminé" || true
-  show_site
-fi
+sleep 5
 tap_point() {
   axe tap -x "$1" -y "$2" --udid "$device"
   sleep 2
